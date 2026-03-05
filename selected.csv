@@ -1,0 +1,19 @@
+norm_genre,norm_fake_type,norm_algorithm,norm_duration,id,filename,title,duration,algorithm,style,source,genre,label,target,split
+pop,full_fake,suno_v3_5,185.2,10,song10.mp3,Sunset Boulevard,185.2,Suno v3.5,chill pop,suno,pop,full fake,1,test
+pop,full_fake,suno_v3_5,170.9,7,song7.mp3,Party Tonight,170.9,Suno v3.5,dance pop,suno,pop,full fake,1,test
+pop,full_fake,suno_v3_5,150.5,1,song1.mp3,Electric Dreams,150.5,Suno v3.5,energetic pop,suno,pop,full fake,1,test
+pop,full_fake,suno_v3_5,158.5,19,song19.mp3,Road Trip,158.5,Suno v3.5,uplifting pop,suno,pop,full fake,1,test
+pop,full_fake,suno_v3,142.7,22,song22.mp3,City Lights,142.7,Suno v3,melodic pop,suno,pop,full fake,1,test
+pop,full_fake,suno_v2,140.3,4,song4.mp3,Summer Vibes,140.3,Suno v2,upbeat pop,suno,pop,full fake,1,test
+electronic,full_fake,udio_130,135.9,14,song14.mp3,Space Ambient,135.9,Udio 130,ambient electronic,udio,electronic,full fake,1,test
+electronic,full_fake,udio_130,198.4,23,song23.mp3,Matrix Code,198.4,Udio 130,futuristic electronic,udio,electronic,full fake,1,test
+electronic,full_fake,udio_130,155.4,8,song8.mp3,Cyber Pulse,155.4,Udio 130,techno electronic,udio,electronic,full fake,1,test
+electronic,full_fake,udio_130,180.2,2,song2.mp3,Neon Nights,180.2,Udio 130,atmospheric electronic,udio,electronic,full fake,1,test
+electronic,full_fake,udio_130,172.3,20,song20.mp3,Thunder Storm,172.3,Udio 130,aggressive electronic,udio,electronic,full fake,1,test
+electronic,full_fake,udio_32,160.7,5,song5.mp3,Digital Wave,160.7,Udio 32,dark electronic,udio,electronic,full fake,1,test
+classical,full_fake,suno_v3_5,145.6,9,song9.mp3,Autumn Leaves,145.6,Suno v3.5,violin classical,suno,classical,full fake,1,test
+classical,full_fake,suno_v3_5,215.6,24,song24.mp3,Royal March,215.6,Suno v3.5,brass classical,suno,classical,full fake,1,test
+classical,full_fake,suno_v3,200.8,3,song3.mp3,Symphony No 42,200.8,Suno v3,orchestral classical,suno,classical,full fake,1,test
+classical,full_fake,suno_v3,210.2,18,song18.mp3,Morning Glory,210.2,Suno v3,chamber classical,suno,classical,full fake,1,test
+classical,full_fake,suno_v3,188.9,21,song21.mp3,Nocturne,188.9,Suno v3,romantic classical,suno,classical,full fake,1,test
+classical,full_fake,suno_v3,190.1,6,song6.mp3,Moonlight Sonata Remix,190.1,Suno v3,piano classical,suno,classical,full fake,1,test
