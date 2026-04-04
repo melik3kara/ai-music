@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Perception Experiment</title>
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: #fafafa;
+  color: #222;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+/* ===== LAYOUT ===== */
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+.section { display: none; }
+.section.active { display: block; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 4px; background: #e0e0e0; z-index: 100;
+}
+.progress-bar-fill {
+  height: 100%; background: #4a6fa5; transition: width 0.4s ease;
+}
+.progress-label {
+  position: fixed; top: 8px; right: 16px;
+  font-size: 13px; color: #666; z-index: 100;
+  background: rgba(250,250,250,0.9); padding: 2px 8px; border-radius: 4px;
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1 { font-size: 1.6rem; margin-bottom: 16px; color: #1a1a2e; }
+h2 { font-size: 1.3rem; margin-bottom: 12px; color: #1a1a2e; }
+h3 { font-size: 1.1rem; margin-bottom: 8px; color: #333; }
+p, li { font-size: 0.95rem; margin-bottom: 8px; }
+ul { padding-left: 24px; margin-bottom: 16px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-block; padding: 12px 32px;
+  background: #4a6fa5; color: #fff; border: none;
+  border-radius: 6px; font-size: 1rem; cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+.btn:hover { background: #3a5a8a; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-center { display: block; margin: 24px auto 0; }
+
+/* ===== FORMS ===== */
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.93rem; }
+.form-group input[type="number"],
+.form-group input[type="text"],
+.form-group select {
+  width: 100%; padding: 10px 12px; border: 1px solid #ccc;
+  border-radius: 6px; font-size: 0.95rem; background: #fff;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none; border-color: #4a6fa5; box-shadow: 0 0 0 2px rgba(74,111,165,0.15);
+}
+
+/* ===== LIKERT / RADIO GRID ===== */
+.likert-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+.likert-table th, .likert-table td {
+  padding: 10px 6px; text-align: center; font-size: 0.88rem; border-bottom: 1px solid #eee;
+}
+.likert-table th:first-child, .likert-table td:first-child {
+  text-align: left; min-width: 180px; font-weight: 500;
+}
+.likert-table thead th { font-weight: 600; color: #555; font-size: 0.82rem; }
+.likert-table input[type="radio"] {
+  width: 18px; height: 18px; cursor: pointer; accent-color: #4a6fa5;
+}
+
+/* ===== SLIDERS (VAS) ===== */
+.vas-group { margin-bottom: 28px; }
+.vas-group .vas-label { font-weight: 600; margin-bottom: 8px; font-size: 0.93rem; }
+.vas-anchors {
+  display: flex; justify-content: space-between; font-size: 0.8rem; color: #666; margin-bottom: 2px;
+}
+.vas-slider-wrap { position: relative; padding: 0 2px; }
+.vas-slider {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 8px;
+  background: #ddd; border-radius: 4px; outline: none;
+}
+.vas-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 22px; height: 22px;
+  border-radius: 50%; background: #4a6fa5; cursor: pointer; border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.vas-slider::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%; background: #4a6fa5;
+  cursor: pointer; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.vas-value {
+  text-align: center; font-size: 1.1rem; font-weight: 700; color: #4a6fa5; margin-top: 4px;
+}
+.vas-unset .vas-value { color: #aaa; }
+.vas-unset .vas-slider::-webkit-slider-thumb { background: #bbb; }
+.vas-unset .vas-slider::-moz-range-thumb { background: #bbb; }
+
+/* ===== AUDIO PLAYER ===== */
+.audio-wrap { margin: 20px 0; text-align: center; }
+.audio-wrap audio { width: 100%; max-width: 500px; }
+.song-status {
+  margin-top: 8px; font-size: 0.9rem; color: #666; font-style: italic;
+}
+
+/* ===== VALIDATION ===== */
+.validation-error {
+  background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c;
+  padding: 10px 14px; border-radius: 6px; margin-bottom: 16px;
+  font-size: 0.9rem; display: none;
+}
+.validation-error.show { display: block; }
+
+/* ===== CHECKBOX ===== */
+.checkbox-group {
+  display: flex; align-items: center; gap: 10px; margin: 20px 0;
+}
+.checkbox-group input[type="checkbox"] {
+  width: 20px; height: 20px; accent-color: #4a6fa5; cursor: pointer;
+}
+.checkbox-group label { cursor: pointer; font-size: 0.95rem; }
+
+/* ===== LOADING / END ===== */
+.loading-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(250,250,250,0.95); z-index: 200;
+  justify-content: center; align-items: center; flex-direction: column;
+}
+.loading-overlay.show { display: flex; }
+.spinner {
+  width: 40px; height: 40px; border: 4px solid #ddd;
+  border-top-color: #4a6fa5; border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin-bottom: 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== CONSENT BOX ===== */
+.consent-box {
+  background: #fff; border: 1px solid #ddd; border-radius: 8px;
+  padding: 24px; margin-bottom: 20px; max-height: 400px; overflow-y: auto;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+  .container { padding: 16px 12px 48px; }
+  h1 { font-size: 1.3rem; }
+  .likert-table th, .likert-table td { padding: 8px 3px; font-size: 0.78rem; }
+  .likert-table th:first-child, .likert-table td:first-child { min-width: 120px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Progress -->
+<div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+<div class="progress-label" id="progressLabel"></div>
+
+<div class="container">
+
+<!-- ===== SECTION 1: CONSENT ===== -->
+<div class="section active" id="sec-consent">
+  <h1>Informed Consent</h1>
+  <div class="consent-box">
+    <p><strong>Study Title:</strong> Music Perception and Preference Experiment</p>
+    <p><strong>Researcher(s):</strong> [Researcher Name — Edit as needed]</p>
+    <p><strong>Institution:</strong> [Institution Name — Edit as needed]</p>
+    <br>
+    <p><strong>Purpose:</strong> This study investigates how people perceive and respond to different pieces of music. You will listen to a series of short musical excerpts and answer questions about your experience.</p>
+    <br>
+    <p><strong>Procedure:</strong> You will first answer some demographic and background questions, then listen to a series of songs and rate each one on several dimensions. The entire study should take approximately 30–45 minutes.</p>
+    <br>
+    <p><strong>Risks:</strong> There are no known risks beyond those of everyday life. You may stop at any time without penalty.</p>
+    <br>
+    <p><strong>Confidentiality:</strong> Your responses are anonymous. Data will be stored securely and used only for research purposes. Your Prolific ID is collected solely for payment verification and will not be linked to your responses in any published results.</p>
+    <br>
+    <p><strong>Voluntary Participation:</strong> Your participation is voluntary. You may withdraw at any time without penalty.</p>
+    <br>
+    <p><strong>Contact:</strong> If you have questions about this study, please contact [researcher email — edit as needed].</p>
+    <br>
+    <p>By clicking "I Agree" below, you confirm that you have read and understood the above information and consent to participate in this study.</p>
+  </div>
+  <button class="btn btn-center" onclick="navigateTo('sec-warning')">I Agree — Proceed</button>
+</div>
+
+<!-- ===== SECTION 2: WARNING / INSTRUCTIONS ===== -->
+<div class="section" id="sec-warning">
+  <h1>Important Instructions</h1>
+  <p>Please read the following carefully before proceeding:</p>
+  <ul>
+    <li><strong>Quiet environment:</strong> Make sure you are in a quiet environment with minimal distractions. Use headphones if possible.</li>
+    <li><strong>Do not exit:</strong> Please do not close this page or navigate away until the experiment is complete. Your progress may be lost.</li>
+    <li><strong>Audio volume:</strong> Set your device volume to a comfortable level before starting.</li>
+    <li><strong>Listen fully:</strong> Each song must be listened to in its entirety. You will not be able to replay songs.</li>
+    <li><strong>Answer honestly:</strong> There are no right or wrong answers. We are interested in your genuine reactions and preferences.</li>
+    <li><strong>Duration:</strong> The experiment will take approximately 30–45 minutes.</li>
+  </ul>
+  <button class="btn btn-center" onclick="navigateTo('sec-demographics')">I Understand — Begin</button>
+</div>
+
+<!-- ===== SECTION 3a: DEMOGRAPHICS ===== -->
+<div class="section" id="sec-demographics">
+  <h1>Demographics</h1>
+  <p>Please provide the following information about yourself.</p>
+  <div id="demographicsError" class="validation-error">Please fill in all fields before continuing.</div>
+
+  <div class="form-group">
+    <label for="age">Age</label>
+    <input type="number" id="age" min="13" max="120" placeholder="Enter your age">
+  </div>
+  <div class="form-group">
+    <label for="gender">Gender</label>
+    <select id="gender">
+      <option value="">— Select —</option>
+      <option value="Female">Female</option>
+      <option value="Male">Male</option>
+      <option value="Non-binary">Non-binary</option>
+      <option value="Prefer not to say">Prefer not to say</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="education">Education Level</label>
+    <select id="education">
+      <option value="">— Select —</option>
+      <option value="Less than high school">Less than high school</option>
+      <option value="High school diploma / GED">High school diploma / GED</option>
+      <option value="Some college / Associate degree">Some college / Associate degree</option>
+      <option value="Bachelor's degree">Bachelor's degree</option>
+      <option value="Master's degree">Master's degree</option>
+      <option value="Doctoral degree (PhD, MD, etc.)">Doctoral degree (PhD, MD, etc.)</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="occupation">Occupation</label>
+    <input type="text" id="occupation" placeholder="e.g., Student, Engineer, Teacher">
+  </div>
+  <div class="form-group">
+    <label for="countryResidence">Country of Residence</label>
+    <input type="text" id="countryResidence" placeholder="e.g., United Kingdom">
+  </div>
+  <div class="form-group">
+    <label for="countryOrigin">Country of Origin</label>
+    <input type="text" id="countryOrigin" placeholder="e.g., Germany">
+  </div>
+  <button class="btn btn-center" onclick="submitDemographics()">Next</button>
+</div>
+
+<!-- ===== SECTION 3b: GENRE PREFERENCES ===== -->
+<div class="section" id="sec-genres">
+  <h1>Music Genre Preferences</h1>
+  <p>For the following items, please indicate your basic preference level for the genres listed.</p>
+  <div id="genresError" class="validation-error">Please rate all genres before continuing.</div>
+  <div style="overflow-x:auto;">
+  <table class="likert-table" id="genreTable">
+    <thead>
+      <tr>
+        <th></th>
+        <th>1<br><span style="font-weight:400;font-size:0.75rem;">Strongly<br>dislike</span></th>
+        <th>2</th>
+        <th>3</th>
+        <th>4<br><span style="font-weight:400;font-size:0.75rem;">Neither like<br>nor dislike</span></th>
+        <th>5</th>
+        <th>6</th>
+        <th>7<br><span style="font-weight:400;font-size:0.75rem;">Strongly<br>like</span></th>
+      </tr>
+    </thead>
+    <tbody id="genreTableBody"></tbody>
+  </table>
+  </div>
+  <button class="btn btn-center" onclick="submitGenres()">Next</button>
+</div>
+
+<!-- ===== SECTION 3c: MUSIC LISTENING FUNCTIONS ===== -->
+<div class="section" id="sec-functions">
+  <h1>Music Listening Functions</h1>
+  <p>Please rate how often you listen to music for the following reasons:</p>
+  <div id="functionsError" class="validation-error">Please rate all items before continuing.</div>
+  <div style="overflow-x:auto;">
+  <table class="likert-table" id="functionTable">
+    <thead>
+      <tr>
+        <th></th>
+        <th>1<br><span style="font-weight:400;font-size:0.75rem;">Never</span></th>
+        <th>2<br><span style="font-weight:400;font-size:0.75rem;">Rarely</span></th>
+        <th>3<br><span style="font-weight:400;font-size:0.75rem;">Sometimes</span></th>
+        <th>4<br><span style="font-weight:400;font-size:0.75rem;">Often</span></th>
+        <th>5<br><span style="font-weight:400;font-size:0.75rem;">Very Often</span></th>
+      </tr>
+    </thead>
+    <tbody id="functionTableBody"></tbody>
+  </table>
+  </div>
+  <button class="btn btn-center" onclick="submitFunctions()">Next</button>
+</div>
+
+<!-- ===== SECTION 3d: BASELINE VALENCE & AROUSAL ===== -->
+<div class="section" id="sec-baseline">
+  <h1>Current Mood</h1>
+  <p>Please indicate how you are feeling right now.</p>
+  <div id="baselineError" class="validation-error">Please move both sliders to indicate your current state.</div>
+
+  <div class="vas-group vas-unset" id="vasValenceGroup">
+    <div class="vas-label">How are you feeling right now?</div>
+    <div class="vas-anchors">
+      <span>1 — Very Unhappy / Negative</span>
+      <span>100 — Very Happy / Positive</span>
+    </div>
+    <div class="vas-slider-wrap">
+      <input type="range" class="vas-slider" id="vasValence" min="1" max="100" value="50">
+    </div>
+    <div class="vas-value" id="vasValenceVal">—</div>
+  </div>
+
+  <div class="vas-group vas-unset" id="vasArousalGroup">
+    <div class="vas-label">What is your current level of arousal (energy)?</div>
+    <div class="vas-anchors">
+      <span>1 — Very Calm / Sleepy / Still</span>
+      <span>100 — Very Excited / Aroused / Active</span>
+    </div>
+    <div class="vas-slider-wrap">
+      <input type="range" class="vas-slider" id="vasArousal" min="1" max="100" value="50">
+    </div>
+    <div class="vas-value" id="vasArousalVal">—</div>
+  </div>
+
+  <button class="btn btn-center" onclick="submitBaseline()">Next</button>
+</div>
+
+<!-- ===== SECTION: PRE-EXPERIMENT CONFIRMATION ===== -->
+<div class="section" id="sec-confirm">
+  <h1>The Experiment Is About to Begin</h1>
+  <p>You will now listen to a series of songs and answer questions about each one. Please make sure you are ready.</p>
+  <div class="checkbox-group">
+    <input type="checkbox" id="quietConfirm">
+    <label for="quietConfirm">I confirm I am currently in a quiet environment.</label>
+  </div>
+  <button class="btn btn-center" id="beginExperimentBtn" disabled onclick="beginExperiment()">Begin Experiment</button>
+</div>
+
+<!-- ===== SECTION: SONG TRIAL ===== -->
+<div class="section" id="sec-trial">
+  <h2 id="trialProgress">Song 1 of 30</h2>
+
+  <div class="audio-wrap">
+    <audio id="trialAudio" preload="auto"></audio>
+    <p class="song-status" id="songStatus">Press play to listen. You must listen to the entire song.</p>
+  </div>
+
+  <div id="trialQuestions" style="display:none;">
+    <h3>Please answer the following questions about the song you just heard:</h3>
+    <div id="trialQError" class="validation-error">Please move all five sliders before submitting.</div>
+
+    <div class="vas-group vas-unset" id="vasQ1Group">
+      <div class="vas-label">How familiar are you with the piece of music you just listened to?</div>
+      <div class="vas-anchors">
+        <span>1 — Not familiar at all</span>
+        <span>100 — Very familiar</span>
+      </div>
+      <div class="vas-slider-wrap">
+        <input type="range" class="vas-slider trial-slider" id="vasQ1" min="1" max="100" value="50" data-q="familiarity">
+      </div>
+      <div class="vas-value" id="vasQ1Val">—</div>
+    </div>
+
+    <div class="vas-group vas-unset" id="vasQ2Group">
+      <div class="vas-label">How much did you like this piece of music?</div>
+      <div class="vas-anchors">
+        <span>1 — Disliked it very much</span>
+        <span>100 — Liked it very much</span>
+      </div>
+      <div class="vas-slider-wrap">
+        <input type="range" class="vas-slider trial-slider" id="vasQ2" min="1" max="100" value="50" data-q="liking">
+      </div>
+      <div class="vas-value" id="vasQ2Val">—</div>
+    </div>
+
+    <div class="vas-group vas-unset" id="vasQ3Group">
+      <div class="vas-label">How much do you prefer this piece of music over others?</div>
+      <div class="vas-anchors">
+        <span>1 — Not at all preferred</span>
+        <span>100 — Strongly preferred</span>
+      </div>
+      <div class="vas-slider-wrap">
+        <input type="range" class="vas-slider trial-slider" id="vasQ3" min="1" max="100" value="50" data-q="preference">
+      </div>
+      <div class="vas-value" id="vasQ3Val">—</div>
+    </div>
+
+    <div class="vas-group vas-unset" id="vasQ4Group">
+      <div class="vas-label">How likely would you be to listen to this song again?</div>
+      <div class="vas-anchors">
+        <span>1 — Very unlikely</span>
+        <span>100 — Very likely</span>
+      </div>
+      <div class="vas-slider-wrap">
+        <input type="range" class="vas-slider trial-slider" id="vasQ4" min="1" max="100" value="50" data-q="listenAgain">
+      </div>
+      <div class="vas-value" id="vasQ4Val">—</div>
+    </div>
+
+    <div class="vas-group vas-unset" id="vasQ5Group">
+      <div class="vas-label">How unique do you think this song is?</div>
+      <div class="vas-anchors">
+        <span>1 — Not unique at all</span>
+        <span>100 — Extremely unique</span>
+      </div>
+      <div class="vas-slider-wrap">
+        <input type="range" class="vas-slider trial-slider" id="vasQ5" min="1" max="100" value="50" data-q="uniqueness">
+      </div>
+      <div class="vas-value" id="vasQ5Val">—</div>
+    </div>
+
+    <button class="btn btn-center" onclick="submitTrial()">Submit &amp; Continue</button>
+  </div>
+</div>
+
+<!-- ===== SECTION: END ===== -->
+<div class="section" id="sec-end">
+  <h1>Thank You!</h1>
+  <p>Your responses have been recorded successfully. Thank you for participating in this study.</p>
+  <p>You may now close this window or return to Prolific.</p>
+  <p id="completionCode" style="margin-top:16px;"></p>
+</div>
+
+<!-- ===== LOADING OVERLAY ===== -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p id="loadingMsg">Submitting your responses…</p>
+  <button class="btn" id="retryBtn" style="display:none; margin-top:16px;" onclick="submitToSheets()">Retry</button>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ============================================================
+// CONFIG — Edit these values as needed
+// ============================================================
+const CONFIG = {
+  // Google Apps Script Web App URL (see README for setup instructions)
+  // Deploy your Apps Script as a web app and paste the URL here:
+  APPS_SCRIPT_URL: "YOUR_APPS_SCRIPT_WEB_APP_URL_HERE",
+
+  // Google Sheet ID (extracted from your spreadsheet URL)
+  GOOGLE_SHEETS_ID: "1olSccnXMKfBjfUvMxH9tHGn8c2TGaKbVBNA8rdjeZ58",
+};
+
+// ============================================================
+// SONG LIST — Edit filenames here. Place MP3s in /songs/ folder.
+// Songs from human_playlist_songs/ and ai_songs/ (when available)
+// ============================================================
+const SONGS = [
+  // Blues
+  "human_playlist_songs/Blues_Cullah_Neurosis Of The Liver_118652.mp3",
+  "human_playlist_songs/Blues_Cullah_Where You Do Belong_118654.mp3",
+  "human_playlist_songs/Blues_Delta Dreambox_Queen of Loneliness_21800.mp3",
+  "human_playlist_songs/Blues_Nobodys Bizness_Aint Nobodys Bizness_38539.mp3",
+  "human_playlist_songs/Blues_Patchwork on the Blues_Good ol Shoe_13671.mp3",
+  "human_playlist_songs/Blues_Wildbirds and Peacedrums_The Window_4537.mp3",
+  // Classical
+  "human_playlist_songs/Classical_Andrew Christopher Smith_Pizz_21529.mp3",
+  "human_playlist_songs/Classical_Felipe Sarro_Alkan 3me Suite Op 31 20 Moderement vite et bien c_28116.mp3",
+  "human_playlist_songs/Classical_Felipe Sarro_Alkan 3me Suite Op 31 22 Anniversaire Assez lentem_28118.mp3",
+  "human_playlist_songs/Classical_Jan Morgenstern_No History of Mental Illness_75893.mp3",
+  "human_playlist_songs/Classical_Michael Hawley_Sonata Waldstein Op 53 - III Rondo-Allegretto mode_11734.mp3",
+  "human_playlist_songs/Classical_Skidmore College Orchestra_VII Limoges Le March Allegretto vivo sempre scherz_10042.mp3",
+  // Electronic
+  "human_playlist_songs/Electronic_Alphabets Heaven_Birthday Kamikaze Space Programme_98723.mp3",
+  "human_playlist_songs/Electronic_Chromix_Your Love is Like a Hadouken to the Face_24141.mp3",
+  "human_playlist_songs/Electronic_Chuzausen_Out Smarted_126625.mp3",
+  "human_playlist_songs/Electronic_Elisa Luu_r735_33119.mp3",
+  "human_playlist_songs/Electronic_Maxim Kornyshev_Evening Capital of World_136337.mp3",
+  "human_playlist_songs/Electronic_Tab  Anitek_Built from Scratch_66967.mp3",
+  // Jazz
+  "human_playlist_songs/Jazz_Albert Beger_Point of No Return_47037.mp3",
+  "human_playlist_songs/Jazz_Assif Tsahar Peter Kowald  Ras_Walking Shadows_54262.mp3",
+  "human_playlist_songs/Jazz_BLOB_Bugs_23082.mp3",
+  "human_playlist_songs/Jazz_Jared C Balogh_Kinda Beautiful Kinda Fucked Up Kinda Birdies Chur_59946.mp3",
+  "human_playlist_songs/Jazz_Jonah Parzen-Johnson_Some Pictures Cant  I Turn Left Over Train Tracks_68340.mp3",
+  "human_playlist_songs/Jazz_Miodrag Marjanov Quintet_Balcan House_68242.mp3",
+  // Pop
+  "human_playlist_songs/Pop_Bombay Laughing Club_Brother_25123.mp3",
+  "human_playlist_songs/Pop_Fierbinteanu_Massive Exposure_111384.mp3",
+  "human_playlist_songs/Pop_Garmisch_Unreal_35546.mp3",
+  "human_playlist_songs/Pop_Manuel J Grotesk_01 FFFFFFFFFF_47121.mp3",
+  "human_playlist_songs/Pop_Mom Jeans_B04 Phillip K Dick_131450.mp3",
+  "human_playlist_songs/Pop_Monk Turner_A Dive Bar off Main Street_26177.mp3",
+  // AI songs — add here when available, e.g.:
+  // "ai_songs/AI_Blues_SongName.mp3",
+];
+
+// ============================================================
+// GENRE & FUNCTION ITEMS
+// ============================================================
+const GENRES = [
+  "Classical", "Blues", "Country", "Dance/Electronica", "Folk",
+  "Rap/Hip-Hop", "Soul/Funk", "Religious", "Alternative", "Jazz",
+  "Rock", "Pop", "Heavy Metal", "Soundtracks/Theme Songs"
+];
+
+const MUSIC_FUNCTIONS = [
+  "For background purposes (e.g., while studying, working, or doing chores)",
+  "To bring back memories",
+  "For fun and enjoyment",
+  "To feel the emotions in the music",
+  "To change or regulate my mood",
+  "To express myself or my identity",
+  "To feel connected to others"
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const urlParams = new URLSearchParams(window.location.search);
+const PROLIFIC_PID = urlParams.get("PROLIFIC_PID") || "UNKNOWN";
+
+const data = {
+  timestamp: "",
+  prolificPid: PROLIFIC_PID,
+  age: "", gender: "", education: "", occupation: "", countryResidence: "", countryOrigin: "",
+  genres: {},
+  functions: {},
+  baselineValence: null,
+  baselineArousal: null,
+  trials: [] // { song, familiarity, liking, preference, listenAgain, uniqueness }
+};
+
+let shuffledSongs = [];
+let currentTrialIndex = 0;
+let songEnded = false;
+
+// Track which VAS sliders have been touched
+const touchedSliders = new Set();
+
+// ============================================================
+// INIT
+// ============================================================
+(function init() {
+  // Build genre table
+  const genreBody = document.getElementById("genreTableBody");
+  GENRES.forEach(g => {
+    const tr = document.createElement("tr");
+    let cells = `<td>${g}</td>`;
+    for (let i = 1; i <= 7; i++) {
+      cells += `<td><input type="radio" name="genre_${g}" value="${i}"></td>`;
+    }
+    tr.innerHTML = cells;
+    genreBody.appendChild(tr);
+  });
+
+  // Build function table
+  const funcBody = document.getElementById("functionTableBody");
+  MUSIC_FUNCTIONS.forEach((f, idx) => {
+    const tr = document.createElement("tr");
+    let cells = `<td>${f}</td>`;
+    for (let i = 1; i <= 5; i++) {
+      cells += `<td><input type="radio" name="func_${idx}" value="${i}"></td>`;
+    }
+    tr.innerHTML = cells;
+    funcBody.appendChild(tr);
+  });
+
+  // VAS slider interaction tracking
+  setupVasSlider("vasValence", "vasValenceVal", "vasValenceGroup");
+  setupVasSlider("vasArousal", "vasArousalVal", "vasArousalGroup");
+  ["vasQ1","vasQ2","vasQ3","vasQ4","vasQ5"].forEach(id => {
+    setupVasSlider(id, id + "Val", id + "Group");
+  });
+
+  // Quiet environment checkbox
+  document.getElementById("quietConfirm").addEventListener("change", function() {
+    document.getElementById("beginExperimentBtn").disabled = !this.checked;
+  });
+
+  // Shuffle songs
+  shuffledSongs = fisherYatesShuffle([...SONGS]);
+
+  // Audio setup
+  const audio = document.getElementById("trialAudio");
+  audio.addEventListener("ended", onSongEnded);
+  // Block seeking backwards
+  let lastTime = 0;
+  audio.addEventListener("timeupdate", function() {
+    if (this.currentTime < lastTime - 0.5) {
+      this.currentTime = lastTime;
+    }
+    lastTime = this.currentTime;
+  });
+
+  updateProgress();
+})();
+
+function setupVasSlider(sliderId, valId, groupId) {
+  const slider = document.getElementById(sliderId);
+  const valEl = document.getElementById(valId);
+  const groupEl = document.getElementById(groupId);
+  const handler = () => {
+    touchedSliders.add(sliderId);
+    groupEl.classList.remove("vas-unset");
+    valEl.textContent = slider.value;
+  };
+  slider.addEventListener("input", handler);
+  slider.addEventListener("mousedown", handler);
+  slider.addEventListener("touchstart", handler);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+const SECTIONS_ORDER = [
+  "sec-consent", "sec-warning", "sec-demographics", "sec-genres",
+  "sec-functions", "sec-baseline", "sec-confirm", "sec-trial", "sec-end"
+];
+
+function navigateTo(sectionId) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(sectionId).classList.add("active");
+  window.scrollTo(0, 0);
+  updateProgress();
+}
+
+function updateProgress() {
+  const activeSection = document.querySelector(".section.active");
+  if (!activeSection) return;
+  const idx = SECTIONS_ORDER.indexOf(activeSection.id);
+  const label = document.getElementById("progressLabel");
+  const fill = document.getElementById("progressFill");
+
+  if (activeSection.id === "sec-trial") {
+    const total = shuffledSongs.length;
+    const pct = ((currentTrialIndex) / total) * 100;
+    fill.style.width = Math.min(60 + (pct * 0.38), 98) + "%";
+    label.textContent = `Song ${currentTrialIndex + 1} of ${total}`;
+  } else if (activeSection.id === "sec-end") {
+    fill.style.width = "100%";
+    label.textContent = "Complete";
+  } else {
+    const pct = (idx / (SECTIONS_ORDER.length - 1)) * 60;
+    fill.style.width = pct + "%";
+    const stageNames = {
+      "sec-consent": "Consent",
+      "sec-warning": "Instructions",
+      "sec-demographics": "Demographics",
+      "sec-genres": "Genre Preferences",
+      "sec-functions": "Listening Functions",
+      "sec-baseline": "Baseline Mood",
+      "sec-confirm": "Ready to Begin",
+    };
+    label.textContent = stageNames[activeSection.id] || "";
+  }
+}
+
+// ============================================================
+// VALIDATION & SUBMISSION — Demographics
+// ============================================================
+function submitDemographics() {
+  const age = document.getElementById("age").value.trim();
+  const gender = document.getElementById("gender").value;
+  const education = document.getElementById("education").value;
+  const occupation = document.getElementById("occupation").value.trim();
+  const countryRes = document.getElementById("countryResidence").value.trim();
+  const countryOri = document.getElementById("countryOrigin").value.trim();
+
+  if (!age || !gender || !education || !occupation || !countryRes || !countryOri) {
+    showError("demographicsError");
+    return;
+  }
+  hideError("demographicsError");
+
+  data.age = age;
+  data.gender = gender;
+  data.education = education;
+  data.occupation = occupation;
+  data.countryResidence = countryRes;
+  data.countryOrigin = countryOri;
+
+  navigateTo("sec-genres");
+}
+
+// ============================================================
+// VALIDATION & SUBMISSION — Genres
+// ============================================================
+function submitGenres() {
+  let allRated = true;
+  GENRES.forEach(g => {
+    const checked = document.querySelector(`input[name="genre_${g}"]:checked`);
+    if (checked) {
+      data.genres[g] = parseInt(checked.value);
+    } else {
+      allRated = false;
+    }
+  });
+  if (!allRated) { showError("genresError"); return; }
+  hideError("genresError");
+  navigateTo("sec-functions");
+}
+
+// ============================================================
+// VALIDATION & SUBMISSION — Functions
+// ============================================================
+function submitFunctions() {
+  let allRated = true;
+  MUSIC_FUNCTIONS.forEach((f, idx) => {
+    const checked = document.querySelector(`input[name="func_${idx}"]:checked`);
+    if (checked) {
+      data.functions[idx] = parseInt(checked.value);
+    } else {
+      allRated = false;
+    }
+  });
+  if (!allRated) { showError("functionsError"); return; }
+  hideError("functionsError");
+  navigateTo("sec-baseline");
+}
+
+// ============================================================
+// VALIDATION & SUBMISSION — Baseline
+// ============================================================
+function submitBaseline() {
+  if (!touchedSliders.has("vasValence") || !touchedSliders.has("vasArousal")) {
+    showError("baselineError");
+    return;
+  }
+  hideError("baselineError");
+  data.baselineValence = parseInt(document.getElementById("vasValence").value);
+  data.baselineArousal = parseInt(document.getElementById("vasArousal").value);
+  navigateTo("sec-confirm");
+}
+
+// ============================================================
+// EXPERIMENT — Begin & Trial Logic
+// ============================================================
+function beginExperiment() {
+  currentTrialIndex = 0;
+  loadTrial(currentTrialIndex);
+  navigateTo("sec-trial");
+}
+
+function loadTrial(idx) {
+  songEnded = false;
+  const audio = document.getElementById("trialAudio");
+  audio.src = shuffledSongs[idx];
+  audio.load();
+  audio.controls = true;
+
+  document.getElementById("trialProgress").textContent = `Song ${idx + 1} of ${shuffledSongs.length}`;
+  document.getElementById("songStatus").textContent = "Press play to listen. You must listen to the entire song.";
+  document.getElementById("trialQuestions").style.display = "none";
+
+  // Reset trial sliders
+  ["vasQ1","vasQ2","vasQ3","vasQ4","vasQ5"].forEach(id => {
+    touchedSliders.delete(id);
+    document.getElementById(id).value = 50;
+    document.getElementById(id + "Val").textContent = "—";
+    document.getElementById(id + "Group").classList.add("vas-unset");
+  });
+  hideError("trialQError");
+  updateProgress();
+}
+
+function onSongEnded() {
+  songEnded = true;
+  const audio = document.getElementById("trialAudio");
+  audio.controls = false;
+  document.getElementById("songStatus").textContent = "Song finished. Please answer the questions below.";
+  document.getElementById("trialQuestions").style.display = "block";
+  document.getElementById("trialQuestions").scrollIntoView({ behavior: "smooth" });
+}
+
+function submitTrial() {
+  const needed = ["vasQ1","vasQ2","vasQ3","vasQ4","vasQ5"];
+  const allTouched = needed.every(id => touchedSliders.has(id));
+  if (!allTouched) { showError("trialQError"); return; }
+  hideError("trialQError");
+
+  data.trials.push({
+    song: shuffledSongs[currentTrialIndex],
+    familiarity: parseInt(document.getElementById("vasQ1").value),
+    liking: parseInt(document.getElementById("vasQ2").value),
+    preference: parseInt(document.getElementById("vasQ3").value),
+    listenAgain: parseInt(document.getElementById("vasQ4").value),
+    uniqueness: parseInt(document.getElementById("vasQ5").value),
+  });
+
+  currentTrialIndex++;
+  if (currentTrialIndex < shuffledSongs.length) {
+    loadTrial(currentTrialIndex);
+    window.scrollTo(0, 0);
+    updateProgress();
+  } else {
+    // All songs done — submit data
+    data.timestamp = new Date().toISOString();
+    submitToSheets();
+  }
+}
+
+// ============================================================
+// GOOGLE SHEETS SUBMISSION (via Google Apps Script Web App)
+// ============================================================
+function buildRowData() {
+  const row = {
+    timestamp: data.timestamp,
+    prolificPid: data.prolificPid,
+    age: data.age,
+    gender: data.gender,
+    education: data.education,
+    occupation: data.occupation,
+    countryResidence: data.countryResidence,
+    countryOrigin: data.countryOrigin,
+    genres: {},
+    functions: {},
+    baselineValence: data.baselineValence,
+    baselineArousal: data.baselineArousal,
+    trials: [],
+  };
+
+  GENRES.forEach(g => { row.genres[g] = data.genres[g] || ""; });
+  MUSIC_FUNCTIONS.forEach((_, idx) => { row.functions[idx] = data.functions[idx] || ""; });
+
+  data.trials.forEach(t => {
+    row.trials.push({
+      song: t.song.split("/").pop(),
+      familiarity: t.familiarity,
+      liking: t.liking,
+      preference: t.preference,
+      listenAgain: t.listenAgain,
+      uniqueness: t.uniqueness,
+    });
+  });
+  return row;
+}
+
+async function submitToSheets() {
+  const overlay = document.getElementById("loadingOverlay");
+  const msg = document.getElementById("loadingMsg");
+  const retryBtn = document.getElementById("retryBtn");
+  overlay.classList.add("show");
+  msg.textContent = "Submitting your responses…";
+  retryBtn.style.display = "none";
+
+  const payload = buildRowData();
+
+  try {
+    const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const result = await res.json();
+    if (result.status !== "success") throw new Error(result.message || "Unknown error");
+
+    overlay.classList.remove("show");
+    navigateTo("sec-end");
+  } catch (err) {
+    console.error("Submission error:", err);
+    msg.textContent = `Submission failed: ${err.message}. Please try again.`;
+    retryBtn.style.display = "inline-block";
+  }
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function fisherYatesShuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function showError(id) {
+  document.getElementById(id).classList.add("show");
+}
+function hideError(id) {
+  document.getElementById(id).classList.remove("show");
+}
+</script>
+</body>
+</html>
