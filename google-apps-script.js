@@ -14,7 +14,7 @@
 
 // ---- CONFIG ----
 // The sheet name where data will be written (must match a tab in your spreadsheet)
-var SHEET_NAME = "Sheet1";
+var SHEET_NAME = "Music AI Experiment";
 
 // ---- GENRE & FUNCTION LABELS (must match index.html) ----
 var GENRES = [
